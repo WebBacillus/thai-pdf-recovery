@@ -176,3 +176,13 @@ CLI `convert.py --panel-layout` ใช้ได้เช่นกัน แต�
 ดูผลทดลองและข้อจำกัดใน [experiment/panel-reading-order.md](experiment/panel-reading-order.md)
 PDF/ฟอนต์ทดลองและฐาน SQLite เป็นข้อมูล local ที่ไม่รวมใน Git; เครื่องอื่นต้อง
 จัดหาแหล่งข้อมูลตาม `experiment/manifest.json` และฟอนต์อ้างอิงก่อนรันทดสอบเดิม
+
+### Smart Robot Cleaner trial
+
+ใช้ `--panel-layout layouts/smart-robot-cleaner-th.json` กับ PDF ภาษาไทยที่ตรง hash
+ได้ 29 ช่องและเก็บ extracted text ครบ 431 รายการ แต่ผลยังเป็น partial:
+คอลัมน์ภายในช่องสลับบรรทัด ตารางเสียโครงสร้าง และค่าข้อมูลจำเพาะบางส่วนไม่ถูกอ่าน
+ดู [ผลทดลอง Robot Cleaner](experiment/robot-panel-trial.md)
+`review_issues` ใน layout เป็นข้อจำกัดที่ตรวจพบจากต้นฉบับ ส่งต่อเข้า report และ
+ทำให้สถานะเป็น partial แม้ coverage ของ extracted text ผ่าน เพื่อไม่อ้างว่าข้อความ
+บน PDF ครบจากจำนวน TextItems เพียงอย่างเดียว

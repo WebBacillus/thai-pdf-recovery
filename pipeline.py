@@ -86,6 +86,7 @@ def run(source, view, output, panel_layout=None):
                     from panel_order import export_document
                     markdown, quality = export_document(document, panel_layout)
                     report['markdown_quality'] = quality
+                    report['issues'].extend(quality.get('review_issues', []))
                     if quality['missing_text_items']:
                         report['issues'].append({'reason': 'Extracted body text missing from Markdown',
                                                  'text_refs': quality['missing_text_items']})

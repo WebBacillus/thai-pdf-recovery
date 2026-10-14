@@ -80,6 +80,7 @@ def export_panels(document, layout):
     quality = coverage(document, markdown)
     quality.update(mode='explicit_panels', reading_order='explicit_panel_order',
                    assigned_text_items=sum(len(g) for g in groups), panels=assignments,
+                   review_issues=layout.get('review_issues', []),
                    scope='Extracted body text only; text inside screenshots is not verified')
     return markdown, quality
 

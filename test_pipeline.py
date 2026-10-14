@@ -194,6 +194,20 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(report['markdown_quality']['missing_text_items'], [])
         self.assertTrue(any('reading order' in issue['reason'] for issue in report['issues']))
 
+    def test_reviewed_robot_limits_prevent_accepted_status(self):
+        from docling_core.types.doc import DoclingDocument
+        from hashlib import sha256
+        source = self.source('controlled-readable')
+        document = DoclingDocument.model_validate_json(
+            (ROOT / 'tests/fixtures/smart-robot-cleaner-th.docling.json').read_text())
+        layout = json.loads((ROOT / 'layouts/smart-robot-cleaner-th.json').read_text())
+        layout['source_sha256'] = sha256(source.read_bytes()).hexdigest()
+        with patch('convert.convert_document', return_value=document):
+            report = run(source, self.view, self.home / 'robot-limits', layout)
+        self.assertEqual(report['status'], 'partial')
+        self.assertEqual(report['markdown_quality']['assigned_text_items'], 431)
+        self.assertTrue(any('specification values' in issue['reason'] for issue in report['issues']))
+
     def test_empty_export_does_not_publish_manual(self):
         from docling_core.types.doc import DoclingDocument
         document = DoclingDocument(name='empty')
