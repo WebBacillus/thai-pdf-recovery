@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+data/*.sqlite*
+data/fonts
+experiment/results/
+.DS_Store
+results/
+experiment/pdfs/
+experiment/fonts/

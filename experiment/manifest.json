@@ -1,0 +1,46 @@
+{
+  "files": [
+    {
+      "path": "pdfs/controlled-broken.pdf",
+      "sha256": "d5e0ee1436091b123564fe358e0c5a93180773b554dd6761391c28df24ff9ecd",
+      "bytes": 111031
+    },
+    {
+      "path": "pdfs/controlled-readable.pdf",
+      "sha256": "d14a6372d12de465bb207c1fc68d4151fb9c776f675e8564843a27ac46bc0db8",
+      "bytes": 111031
+    },
+    {
+      "path": "pdfs/handheld-vacuum-cleaner.pdf",
+      "sha256": "315d3cdbc44f4a61feaa41bd4845690d149518a0ebac015585360946f036b055",
+      "bytes": 4323512
+    },
+    {
+      "path": "pdfs/smart-camera-4-pro-ai.pdf",
+      "sha256": "4cd2c820f90808ffac3445e9a574b958a479d1ed33c5fec16c232816125836bd",
+      "bytes": 15273343
+    },
+    {
+      "path": "pdfs/smart-camera-5-pro-ai-dual-lens.pdf",
+      "sha256": "6cb5eaba2c3d6601af08ee4cea2788d4ea0265891b12d1f3f618764526a92f94",
+      "bytes": 21614378
+    },
+    {
+      "path": "pdfs/smart-multi-function-cooker.pdf",
+      "sha256": "abab4b9ab9ad750290a2383589f9146dcb09f29c7ae231f7ad6fe6a4cd050490",
+      "bytes": 51821862
+    },
+    {
+      "path": "pdfs/smart-weight-scale.pdf",
+      "sha256": "689f7e7ff251fa83830f92807e86e3c816c4a3436f616a41196a6b3ade219fbf",
+      "bytes": 18746997
+    },
+    {
+      "path": "fonts/AktivGroteskThai-Regular.ttf",
+      "sha256": "573a2ce6d51c8709fcbfb584bb0fee033c5012dc963b2c2cc076278278cdbf0a",
+      "bytes": 108512
+    }
+  ],
+  "font_provenance": "Extracted unchanged from 07_text-recovery/experiments/aktiv-grotesk-thai/fonts/fonnts.com-213257.zip; internal PostScript name AktivGroteskThai-Regular. Original archive member fonts/fonnts.com-Aktiv_Grotesk_Thai.otf.",
+  "pdf_provenance": "Five unmodified originals from 07_text-recovery/fixtures/manuals; two controlled one-page fixtures copied from minimal_thai_pdf/experiment."
+}
