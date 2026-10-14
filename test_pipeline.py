@@ -5,7 +5,6 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from types import SimpleNamespace
 
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import DecodedStreamObject, NameObject
@@ -171,7 +170,10 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(len(view.compatible_regular_groups()), 2)
 
     def test_accepted_approximate_and_partial_publication(self):
-        document = SimpleNamespace(pages={1: None}, export_to_markdown=lambda: 'ภาษาไทย')
+        from docling_core.types.doc import DoclingDocument
+        document = DoclingDocument(name='publication-test')
+        document.add_text(label='text', text='ภาษาไทย')
+        document.add_page(page_no=1, size={'width': 100, 'height': 100})
         with patch('convert.convert_document', return_value=document):
             report = run(self.source('smart-multi-function-cooker'), self.view, self.home / 'approximate')
             self.assertEqual(report['status'], 'accepted')
@@ -181,6 +183,25 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual({p.name for p in (self.home / 'partial').iterdir()}, {'repaired.pdf', 'document.md', 'report.json'})
             with self.assertRaises(ValueError):
                 run(self.source('smart-camera-5-pro-ai-dual-lens'), self.view, self.home / 'partial')
+
+    def test_picture_children_require_reading_order_review(self):
+        from docling_core.types.doc import DoclingDocument
+        document = DoclingDocument.model_validate_json(
+            (ROOT / 'tests/fixtures/smart-plug.docling.json').read_text())
+        with patch('convert.convert_document', return_value=document):
+            report = run(self.source('controlled-readable'), self.view, self.home / 'picture-order')
+        self.assertEqual(report['status'], 'partial')
+        self.assertEqual(report['markdown_quality']['missing_text_items'], [])
+        self.assertTrue(any('reading order' in issue['reason'] for issue in report['issues']))
+
+    def test_empty_export_does_not_publish_manual(self):
+        from docling_core.types.doc import DoclingDocument
+        document = DoclingDocument(name='empty')
+        with patch('convert.convert_document', return_value=document):
+            output = self.home / 'empty-export'
+            report = run(self.source('controlled-readable'), self.view, output)
+        self.assertEqual(report['status'], 'failed')
+        self.assertEqual({p.name for p in output.iterdir()}, {'report.json'})
 
     def test_failed_conversion_publishes_report_only(self):
         with patch('convert.convert_document', side_effect=RuntimeError('renderer failed')):

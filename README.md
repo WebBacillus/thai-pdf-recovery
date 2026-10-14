@@ -141,3 +141,38 @@ row/column band และถูกตัดจากการจับคู่�
 
 เก็บ LICENSE และ NOTICE.md เมื่อคัดลอกโค้ด สิทธิ์ใน PDF และฟอนต์ตัวอย่างยังเป็น
 ของเจ้าของเดิม ไม่มีการให้สิทธิ์เผยแพร่ฟอนต์เพิ่มเติมจากโปรเจกต์นี้
+
+## แผ่นพับหลายช่องและการตรวจ Markdown
+
+Exporter เปิด `traverse_pictures=True` เพื่อเก็บข้อความใต้ picture และบันทึก
+`markdown_quality` ใน report ถ้าข้อความ BODY ที่ Docling อ่านได้ไม่อยู่ใน Markdown
+จะเป็น partial; ถ้าไม่มีเนื้อหาอ่านได้ จะเป็น failed และเผยแพร่เฉพาะ report
+ข้อความใต้ picture ที่ยังใช้ลำดับเดิมของ Docling จะเป็น partial เพื่อให้ตรวจลำดับก่อน
+การตรวจ coverage เทียบข้อความหลังตัด whitespace/escape ไม่ใช่การรับรองว่าอ่านข้อความ
+จาก PDF ครบทุกจุด และไม่ตรวจจำนวนสำเนาของข้อความใน exporter ปกติ
+
+สำหรับแผ่นพับ Smart Plug ให้ระบุขอบเขตช่องที่ตรวจจากภาพต้นฉบับแล้ว:
+
+```sh
+./run.sh '/path/to/03 TDG Smart Plug User Manual-TH 20220614.pdf' \
+  --panel-layout layouts/smart-plug.json --output results/smart-plug-panels
+
+.venv/bin/python -m unittest test_pipeline test_reading_order -v
+```
+
+`layouts/smart-plug.json` ผูกกับ SHA-256 ของ PDF ต้นฉบับและขนาดหน้า
+ใช้พิกัด PDF points แบบ TOPLEFT; array `panels` เป็นลำดับอ่านที่ตรวจแล้ว
+อ่านแต่ละช่องจากบนลงล่าง และเศษข้อความบรรทัดเดียวกันจากซ้ายไปขวา
+ผลมีหัวข้อ `Panel 01` ถึง `Panel 14` และ report เก็บ text refs ของแต่ละช่อง
+โมดูล `panel_order.py` ใช้ได้กับ layout ที่กำหนดเอง ไม่เดาลำดับช่องอัตโนมัติ
+ข้อความคร่อมช่อง/นอกขอบเขต ช่องว่าง ไม่มี provenance หรือมี table/key-value
+จะหยุดด้วย failed เพื่อไม่ส่งออกเนื้อหาที่ตีความไม่ชัดเจน
+
+Panel export ใช้เฉพาะข้อความ BODY ที่อ่านได้แล้ว ไม่รักษาภาพ ตาราง หรือรูปแบบ
+หัวข้อ/list เดิม และไม่รับรองข้อความภายใน screenshots ต้องตรวจแยกเมื่อจำเป็น
+CLI `convert.py --panel-layout` ใช้ได้เช่นกัน แต่ไม่ซ่อม ToUnicode ด้วยคลังหลักฐาน
+และไม่มี report/status; งานที่ต้องตรวจคุณภาพควรใช้ `run.sh`
+
+ดูผลทดลองและข้อจำกัดใน [experiment/panel-reading-order.md](experiment/panel-reading-order.md)
+PDF/ฟอนต์ทดลองและฐาน SQLite เป็นข้อมูล local ที่ไม่รวมใน Git; เครื่องอื่นต้อง
+จัดหาแหล่งข้อมูลตาม `experiment/manifest.json` และฟอนต์อ้างอิงก่อนรันทดสอบเดิม

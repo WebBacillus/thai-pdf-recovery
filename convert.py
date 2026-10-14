@@ -1,5 +1,7 @@
 """Convert a text-layer PDF to Markdown with Thai repairs."""
 import argparse
+import json
+from hashlib import sha256
 import os
 from pathlib import Path
 
@@ -10,6 +12,8 @@ from docling.datamodel.base_models import InputFormat
 from docling.datamodel.pipeline_options import PdfPipelineOptions, TableFormerMode
 from docling.document_converter import DocumentConverter, PdfFormatOption
 from docling_core.types.doc import DoclingDocument
+
+from panel_order import export_document
 
 import thai_cells
 from thai_text import fix_thai
@@ -48,17 +52,24 @@ def convert_document(source: Path) -> DoclingDocument:
     return DoclingDocument.model_validate(data)
 
 
-def convert(source: Path) -> str:
-    return convert_document(source).export_to_markdown()
+def convert(source: Path, panel_layout=None) -> str:
+    if panel_layout is not None and panel_layout.get('source_sha256') != sha256(source.read_bytes()).hexdigest():
+        raise ValueError('Panel layout source hash does not match input PDF')
+    markdown, quality = export_document(convert_document(source), panel_layout)
+    if quality['missing_text_items']:
+        raise ValueError('Extracted body text missing from Markdown')
+    return markdown
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument('--panel-layout', type=Path, help='Reviewed panel regions in JSON')
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Output already exists; choose a new Markdown path")
-    markdown = convert(args.source)
+    layout = json.loads(args.panel_layout.read_text()) if args.panel_layout else None
+    markdown = convert(args.source, layout)
     with args.output.open("x", encoding="utf-8") as stream:
         stream.write(markdown)

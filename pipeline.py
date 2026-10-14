@@ -23,7 +23,7 @@ def discover(source):
     return paths
 
 
-def run(source, view, output):
+def run(source, view, output, panel_layout=None):
     source, output = Path(source).resolve(), Path(output).resolve()
     if output.exists():
         raise ValueError(f'Output already exists: {output}')
@@ -36,6 +36,8 @@ def run(source, view, output):
     with TemporaryDirectory(prefix='.thai-pdf-', dir=output.parent) as temporary:
         stage = Path(temporary)
         try:
+            if panel_layout is not None and panel_layout.get('source_sha256') != digest:
+                raise ValueError('Panel layout source hash does not match input PDF')
             reader = PdfReader(io.BytesIO(data))
             if reader.is_encrypted or not reader.pages or not list(font_objects(reader)):
                 report.update(status='rejected', issues=[{'reason': 'Encrypted, empty, or no text font resources'}])
@@ -81,7 +83,14 @@ def run(source, view, output):
                     else:
                         raise
                 if document is not None:
-                    markdown = document.export_to_markdown()
+                    from panel_order import export_document
+                    markdown, quality = export_document(document, panel_layout)
+                    report['markdown_quality'] = quality
+                    if quality['missing_text_items']:
+                        report['issues'].append({'reason': 'Extracted body text missing from Markdown',
+                                                 'text_refs': quality['missing_text_items']})
+                    if quality['reading_order'] == 'unverified':
+                        report['issues'].append({'reason': 'Picture child reading order needs review or a panel layout'})
                     replacement_count = markdown.count('\ufffd')
                     if replacement_count:
                         report['issues'].append({'reason': 'Replacement characters remain in Markdown',
@@ -120,6 +129,7 @@ def main():
     cli.add_argument('--output', type=Path)
     cli.add_argument('--ingest-only', action='store_true')
     cli.add_argument('--status', action='store_true')
+    cli.add_argument('--panel-layout', type=Path, help='Reviewed panel regions for a single PDF')
     args = cli.parse_args()
     knowledge = None
     try:
@@ -132,6 +142,9 @@ def main():
         paths = [] if args.status else discover(args.source)
         if args.output and args.output.exists():
             raise ValueError('Use a fresh output directory')
+        if args.panel_layout and (args.status or args.ingest_only or args.source.is_dir()):
+            cli.error('--panel-layout requires a single PDF conversion')
+        panel_layout = json.loads(args.panel_layout.read_text()) if args.panel_layout else None
         knowledge = Knowledge(args.knowledge)
         if args.status:
             print(json.dumps(knowledge.status(), ensure_ascii=False, indent=2)); return 0
@@ -159,7 +172,7 @@ def main():
             dest = (args.output / f'{path.stem}-{sha256(path.read_bytes()).hexdigest()[:12]}'
                     if args.source.is_dir() else args.output)
             print(f'Recovering: {path.name}', flush=True)
-            report = run(path, view, dest)
+            report = run(path, view, dest, panel_layout)
             knowledge.record_run(dest, report)
             reports.append(report)
             print(f"{report['status'].upper()}: {dest}", flush=True)
