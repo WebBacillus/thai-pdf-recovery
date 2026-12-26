@@ -58,7 +58,8 @@ def convert(source: Path, panel_layout=None) -> str:
     markdown, quality = export_document(convert_document(source), panel_layout)
     if quality['missing_text_items']:
         raise ValueError('Extracted body text missing from Markdown')
-    return markdown
+    from clean_markdown import clean
+    return clean(markdown)[0]
 
 
 if __name__ == "__main__":

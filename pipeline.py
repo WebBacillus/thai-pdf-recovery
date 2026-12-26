@@ -96,6 +96,10 @@ def run(source, view, output, panel_layout=None):
                     if replacement_count:
                         report['issues'].append({'reason': 'Replacement characters remain in Markdown',
                                                  'count': replacement_count})
+                    from clean_markdown import clean
+                    (stage / 'document.raw.md').write_text(markdown, encoding='utf-8')
+                    markdown, cleaning = clean(markdown)
+                    report['cleaning'] = cleaning
                     (stage / 'document.md').write_text(markdown, encoding='utf-8')
                     report.update(status='partial' if report['issues'] else 'accepted',
                                   mapping_changes=plan.changes, repaired_entries=len(plan.changes),

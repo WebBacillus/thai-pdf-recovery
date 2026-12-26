@@ -180,7 +180,7 @@ class PipelineTests(unittest.TestCase):
             self.assertTrue(report['approximate'])
             partial = run(self.source('smart-camera-5-pro-ai-dual-lens'), self.view, self.home / 'partial')
             self.assertEqual(partial['status'], 'partial')
-            self.assertEqual({p.name for p in (self.home / 'partial').iterdir()}, {'repaired.pdf', 'document.md', 'report.json'})
+            self.assertEqual({p.name for p in (self.home / 'partial').iterdir()}, {'repaired.pdf', 'document.raw.md', 'document.md', 'report.json'})
             with self.assertRaises(ValueError):
                 run(self.source('smart-camera-5-pro-ai-dual-lens'), self.view, self.home / 'partial')
 
