@@ -21,6 +21,10 @@ ROOT = Path(__file__).resolve().parent
 class PipelineTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        experiment = ROOT / 'experiment'
+        manifest = json.loads((experiment / 'manifest.json').read_text(encoding='utf-8'))
+        if any(not (experiment / item['path']).is_file() for item in manifest['files']):
+            raise unittest.SkipTest('Requires the local PDFs and font listed in experiment/manifest.json')
         cls.temp = tempfile.TemporaryDirectory()
         cls.home = Path(cls.temp.name)
         cls.knowledge = Knowledge(cls.home / 'knowledge.sqlite')
