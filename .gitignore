@@ -7,3 +7,6 @@ experiment/results/
 results/
 experiment/pdfs/
 experiment/fonts/
+
+# Local historical material, not part of the handoff.
+/archive/
